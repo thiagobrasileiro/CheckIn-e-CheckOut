@@ -1,0 +1,50 @@
+package com.example.demo.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+
+import org.junit.jupiter.api.Test;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.example.demo.config.JwtUtil;
+import com.example.demo.enums.NivelAcesso;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+public class SecurityTest {
+
+
+    @Autowired
+    private JwtUtil jwt;
+    
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void verificaRotaPublica() throws Exception{
+
+        mockMvc.perform(get( "/test-security/public")).andExpect(status().isOk()).andExpect(content().string("public"));
+    }
+    @Test
+    void verificarRotaAdmin() throws Exception{
+        String token = jwt.generateToken("Tantofaz@gamil.com", NivelAcesso.ADMIN.toString());
+
+        mockMvc.perform(get("/test-security/admin").header("Authorization", "bearer " + token)).andExpect(status().isOk()).andExpect(content().string("admin"));
+
+    }
+    @Test
+    void verificarAdminSemLogin() throws Exception{
+
+        mockMvc.perform(get("/test-security/admin")).andExpect(status().isUnauthorized());
+
+    }
+ @Test
+    void verificarRotaAdminComUsuarioPadrao () throws Exception{
+        String token = jwt.generateToken("Tantofaz@gmail.com", NivelAcesso.PADRAO.toString());
+
+        mockMvc.perform(get("/test-security/admin").header("Authorization", "bearer " + token)).andExpect(status().isForbidden());
+    }
+}
+
