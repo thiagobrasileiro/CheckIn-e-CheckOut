@@ -7,8 +7,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.annotations.Public;
+import com.example.demo.dto.CheckOutDTO;
 import com.example.demo.dto.CheckinDTO;
 import com.example.demo.dto.CheckinResponseDTO;
+import com.example.demo.dto.CheckoutResponseDTO;
 import com.example.demo.service.CheckService;
 
 import jakarta.validation.Valid;
@@ -27,4 +29,12 @@ public class CheckController {
         return checkService.checkin(dto);
         
     }
+
+    @PostMapping("/out")
+    @Public
+    public CheckoutResponseDTO checkout(@ModelAttribute @Valid CheckOutDTO dto){
+        return checkService.checkout(dto);
+    }
+
+
 }
